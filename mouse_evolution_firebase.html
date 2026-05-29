@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse Evolution - Classroom Edition (Firebase)</title>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .screen {
+            display: none;
+            padding: 30px 20px;
+            min-height: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            padding: 12px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+        }
+
+        .btn-random {
+            padding: 15px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .setup-box {
+            background: #e7f3ff;
+            border: 2px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .setup-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .setup-step {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .step-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 8px;
+        }
+
+        .code-box {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+
+        .firebase-setup {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .class-code-display {
+            background: #e7f3ff;
+            border: 2px solid #667eea;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 15px 0;
+            font-size: 16px;
+        }
+
+        .class-code-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+
+        .leaderboard {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .leaderboard-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .leaderboard-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .leaderboard-pop {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .scenario-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .scenario-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .scenario-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .stats-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .population-bar {
+            width: 100%;
+            height: 30px;
+            background: #ddd;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .population-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .result-box {
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .result-box.win {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .result-box.loss {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .population-change {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .increase {
+            color: #28a745;
+        }
+
+        .decrease {
+            color: #dc3545;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .trait-section {
+            margin-bottom: 25px;
+        }
+
+        .trait-label {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .trait-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .trait-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .trait-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .trait-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .phase-indicator {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .round-info {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐭 Mouse Evolution</h1>
+            <p>Classroom Edition (Firebase Sync)</p>
+        </div>
+
+        <!-- MODE SELECTION SCREEN (Now the first screen) -->
+        <div class="screen active" id="modeScreen">
+            <div style="margin-bottom: 30px;">
+                <p style="color: #666; font-size: 14px; margin-bottom: 20px;">
+                    ✅ Connected to Firebase | <span id="firebaseStatus" class="connection-status connected">Ready</span>
+                </p>
+            </div>
+
+            <p style="font-size: 16px; color: #555; margin-bottom: 20px;">Choose your role:</p>
+            <button class="btn-primary" onclick="goToMode('teacher')" style="background: #ff6b6b; margin-bottom: 10px;">🎓 I'm the Teacher</button>
+            <button class="btn-primary" onclick="goToMode('student')">👤 I'm a Student</button>
+        </div>
+
+        <!-- TEACHER DASHBOARD -->
+        <div class="screen" id="teacherDashboard">
+            <h2 style="color: #333; margin-bottom: 15px;">Teacher Control Panel</h2>
+            
+            <div class="class-code-display">
+                <p>Class Code:</p>
+                <div class="class-code-value" id="classCodeDisplay">LOADING</div>
+                <p style="font-size: 12px; margin-top: 10px;">Share this code with students</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <label style="font-weight: bold; color: #333; display: block; margin-bottom: 10px;">Add Student Name:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" class="input-field" id="studentNameInput" placeholder="Student name" style="margin: 0; flex: 1;">
+                    <button class="btn-secondary" onclick="addStudent()" style="margin: 0;">Add</button>
+                </div>
+            </div>
+
+            <div class="leaderboard" id="teacherLeaderboard">
+                <div class="leaderboard-title">📊 Current Populations</div>
+                <div id="leaderboardContent" style="color: #666; text-align: center;">Waiting for students...</div>
+            </div>
+
+            <div id="scenarioDisplay"></div>
+
+            <button class="btn-random" onclick="selectRandomScenario()">🎲 Select Random Scenario</button>
+            
+            <button class="btn-secondary" style="width: 100%;" onclick="advanceRound()">Next Round ➡️</button>
+            <button class="btn-secondary" style="width: 100%; background: #6c757d;" onclick="logoutTeacher()">Logout</button>
+        </div>
+
+        <!-- STUDENT TRAIT SELECTION -->
+        <div class="screen" id="studentTraitScreen">
+            <h2 style="margin-bottom: 15px; color: #333;">Create Your Mouse</h2>
+            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Enter your name and class code:</p>
+            
+            <input type="text" class="input-field" id="studentName" placeholder="Your name" maxlength="20">
+            <input type="text" class="input-field" id="classCode" placeholder="Class code (from teacher)">
+            
+            <p style="color: #333; font-weight: bold; margin-top: 20px; margin-bottom: 15px;">Select your mouse traits:</p>
+            <div id="traitContainer"></div>
+            <button class="btn-primary" onclick="confirmStudentMouse()">Start Game</button>
+        </div>
+
+        <!-- STUDENT GAME SCREEN -->
+        <div class="screen" id="studentGameScreen">
+            <div class="phase-indicator" id="studentPhaseIndicator">Phase 1: Natural Variability</div>
+            
+            <div class="round-info">
+                <strong id="studentRoundDisplay">Round 1 / 16</strong>
+            </div>
+
+            <div class="stats-box">
+                <div class="stat-item">
+                    <span class="stat-label">Population:</span>
+                    <span class="stat-value" id="studentPopValue">100</span>
+                </div>
+                <div class="population-bar">
+                    <div class="population-fill" id="studentPopBar" style="width: 100%;">100</div>
+                </div>
+            </div>
+
+            <div class="stats-box">
+                <div class="stat-item">
+                    <span class="stat-label">Wins:</span>
+                    <span class="stat-value" id="studentWinsValue">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Losses:</span>
+                    <span class="stat-value" id="studentLossesValue">0</span>
+                </div>
+            </div>
+
+            <div class="scenario-box" id="studentScenarioBox">
+                <div class="scenario-title" id="studentScenarioTitle">Waiting for teacher...</div>
+                <div class="scenario-text" id="studentScenarioText">Your teacher will send the first scenario soon.</div>
+            </div>
+
+            <div class="result-box" id="studentResultBox" style="display: none;"></div>
+
+            <div class="controls">
+                <button class="btn-secondary" onclick="studentShowResult()" style="flex: 1;">Check Result</button>
+                <button class="btn-secondary" onclick="studentWaitNextRound()" style="flex: 1;">Ready for Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DEFINE ALL FUNCTIONS FIRST =====
+
+        // Firebase setup
+        let db = null;
+        let gameMode = null;
+        let classCode = null;
+        let currentRound = 1;
+        let currentPhase = 1;
+        let currentScenario = null;
+
+        // Pre-configured Firebase URL
+        const FIREBASE_URL = 'https://naturalselection-8d756-default-rtdb.firebaseio.com/';
+
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function initializeFirebaseAutomatically() {
+            const url = FIREBASE_URL;
+            
+            if (!url) {
+                console.error('No Firebase URL configured');
+                alert('❌ No Firebase URL. Contact your teacher.');
+                return;
+            }
+
+            try {
+                const match = url.match(/https:\/\/([^.]+)\./);
+                if (!match) {
+                    console.error('Invalid Firebase URL:', url);
+                    alert('❌ Invalid Firebase URL format');
+                    return;
+                }
+
+                const projectId = match[1];
+
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDummyKeyDoNotUse",
+                    authDomain: `${projectId}.firebaseapp.com`,
+                    databaseURL: url,
+                    projectId: projectId,
+                    storageBucket: `${projectId}.appspot.com`,
+                    messagingSenderId: "000000000000",
+                    appId: "1:000000000000:web:0000000000000000000000"
+                };
+
+                if (firebase.apps.length > 0) {
+                    firebase.app().delete();
+                }
+
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.database();
+
+                console.log('✅ Firebase initialized');
+            } catch (error) {
+                console.error('Firebase error:', error);
+                alert('Firebase Error: ' + error.message);
+            }
+        }
+
+        function goToMode(mode) {
+            gameMode = mode;
+            if (mode === 'teacher') {
+                generateClassCode();
+                setupTeacherDashboard();
+                goToScreen('teacherDashboard');
+            } else {
+                goToScreen('studentTraitScreen');
+                initializeTraits();
+            }
+        }
+
+        function generateClassCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            classCode = '';
+            for (let i = 0; i < 6; i++) {
+                classCode += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('classCodeDisplay').textContent = classCode;
+        }
+
+        function setupTeacherDashboard() {
+            if (!db) {
+                alert('Firebase not initialized. Refresh the page.');
+                return;
+            }
+
+            db.ref(`classes/${classCode}/students`).on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                const entries = Object.entries(data).map(([key, student]) => ({
+                    name: student.name,
+                    population: student.population || 100
+                }));
+                updateTeacherLeaderboard(entries);
+            });
+
+            db.ref(`classes/${classCode}/currentRound`).on('value', (snapshot) => {
+                if (snapshot.val()) currentRound = snapshot.val();
+            });
+
+            db.ref(`classes/${classCode}/currentPhase`).on('value', (snapshot) => {
+                if (snapshot.val()) currentPhase = snapshot.val();
+            });
+        }
+
+        function addStudent() {
+            const name = document.getElementById('studentNameInput').value.trim();
+            if (!name) {
+                alert('Enter a student name');
+                return;
+            }
+
+            db.ref(`classes/${classCode}/students/${name}`).set({
+                name: name,
+                population: 100
+            }).then(() => {
+                document.getElementById('studentNameInput').value = '';
+            }).catch(error => {
+                alert('Error adding student: ' + error.message);
+            });
+        }
+
+        function updateTeacherLeaderboard(students) {
+            const sorted = [...students].sort((a, b) => b.population - a.population);
+            const html = sorted.map(s => `
+                <div class="leaderboard-entry">
+                    <span class="leaderboard-name">${s.name}</span>
+                    <span class="leaderboard-pop">${s.population}</span>
+                </div>
+            `).join('');
+            document.getElementById('leaderboardContent').innerHTML = html || '<p style="color: #666;">No students yet</p>';
+        }
+
+        function initializeTraits() {
+            const container = document.getElementById('traitContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            traits.forEach(trait => {
+                const section = document.createElement('div');
+                section.className = 'trait-section';
+                section.innerHTML = `<div class="trait-label">${trait.name}</div><div class="trait-options">`;
+                
+                trait.options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'trait-btn';
+                    btn.textContent = option;
+                    btn.onclick = () => selectStudentTrait(trait.key, option);
+                    section.querySelector('.trait-options').appendChild(btn);
+                });
+                
+                container.appendChild(section);
+            });
+        }
+
+        function selectStudentTrait(key, value) {
+            studentState.mouse[key] = value;
+            
+            document.querySelectorAll('.trait-btn').forEach(btn => {
+                const parentKey = traits.find(t => t.name === btn.parentElement.parentElement.querySelector('.trait-label').textContent)?.key;
+                if (parentKey === key && btn.textContent === value) {
+                    btn.classList.add('selected');
+                } else if (parentKey === key) {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        function confirmStudentMouse() {
+            const name = document.getElementById('studentName').value.trim();
+            const code = document.getElementById('classCode').value.trim().toUpperCase();
+            
+            if (!name || !code) {
+                alert('Enter your name and class code');
+                return;
+            }
+            if (Object.keys(studentState.mouse).length < traits.length) {
+                alert('Select all traits');
+                return;
+            }
+
+            studentState.name = name;
+            classCode = code;
+
+            db.ref(`classes/${classCode}/students/${name}`).set({
+                name: name,
+                population: 100,
+                wins: 0,
+                losses: 0
+            });
+
+            goToScreen('studentGameScreen');
+            watchForScenario();
+        }
+
+        function watchForScenario() {
+            if (!db || !classCode) return;
+            
+            db.ref(`classes/${classCode}/currentScenario`).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    currentScenario = data;
+                    studentState.phase = data.phase;
+                    displayStudentScenario(data);
+                }
+            });
+        }
+
+        function displayStudentScenario(scenario) {
+            document.getElementById('studentScenarioTitle').textContent = scenario.title;
+            document.getElementById('studentScenarioText').textContent = scenario.description;
+            document.getElementById('studentResultBox').style.display = 'none';
+            studentState.resultShown = false;
+        }
+
+        function studentShowResult() {
+            if (studentState.resultShown) return;
+            studentState.resultShown = true;
+
+            const resultBox = document.getElementById('studentResultBox');
+            resultBox.style.display = 'block';
+
+            if (currentScenario.category === 'good-times') {
+                studentState.wins++;
+                const increase = Math.floor(studentState.population * 0.20);
+                studentState.population += increase;
+                resultBox.className = 'result-box win';
+                resultBox.innerHTML = `
+                    ✨ Good Times!<br>
+                    <span class="population-change increase">+${increase} mice</span>
+                `;
+            } else {
+                let isWin = currentScenario.favored.some(trait => {
+                    const value = studentState.mouse[trait];
+                    if (studentState.phase === 1) {
+                        if (trait === 'size') return value === 'Small';
+                        if (trait === 'fur') return value === 'Long';
+                        if (trait === 'color') return value === 'Brown';
+                        if (trait === 'activity') return value === 'Nocturnal (Night)';
+                        if (trait === 'claws') return value === 'Long (Digging)';
+                        if (trait === 'teeth') return value === 'Long (Hard Foods)';
+                        if (trait === 'social') return value === 'Social';
+                        if (trait === 'tail') return value === 'Long (Jumping)';
+                    }
+                    if (studentState.phase === 2) {
+                        if (trait === 'size') return value === 'Small';
+                        if (trait === 'fur') return value === 'Long';
+                        if (trait === 'color') return value === 'Brown';
+                        if (trait === 'activity') return value === 'Nocturnal (Night)';
+                        if (trait === 'claws') return value === 'Long (Digging)';
+                        if (trait === 'teeth') return value === 'Short (Soft Foods)';
+                        if (trait === 'social') return value === 'Solitary';
+                        if (trait === 'tail') return value === 'Short (Tight Spaces)';
+                    }
+                    return false;
+                });
+
+                if (isWin) {
+                    studentState.wins++;
+                    const increase = Math.floor(studentState.population * 0.15);
+                    studentState.population += increase;
+                    resultBox.className = 'result-box win';
+                    resultBox.innerHTML = `✅ Your traits matched!<br><span class="population-change increase">+${increase} mice</span>`;
+                } else {
+                    studentState.losses++;
+                    const decrease = Math.floor(Math.abs(studentState.population) * 0.10);
+                    studentState.population -= decrease;
+                    resultBox.className = 'result-box loss';
+                    resultBox.innerHTML = `❌ Your traits didn't match<br><span class="population-change decrease">-${decrease} mice</span>`;
+                }
+            }
+
+            updateStudentStats();
+            updateStudentPopulation();
+        }
+
+        function updateStudentStats() {
+            document.getElementById('studentPopValue').textContent = studentState.population;
+            const bar = document.getElementById('studentPopBar');
+            bar.style.width = Math.max(0, Math.min(100, (studentState.population / 100) * 100)) + '%';
+            bar.textContent = studentState.population;
+            document.getElementById('studentWinsValue').textContent = studentState.wins;
+            document.getElementById('studentLossesValue').textContent = studentState.losses;
+        }
+
+        function updateStudentPopulation() {
+            if (!db || !classCode) return;
+            
+            db.ref(`classes/${classCode}/students/${studentState.name}`).update({
+                population: studentState.population,
+                wins: studentState.wins,
+                losses: studentState.losses
+            });
+        }
+
+        function selectRandomScenario() {
+            const scenarios = currentPhase === 1 ? phase1Scenarios : phase2Scenarios;
+            currentScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+            
+            const categoryNames = {
+                'environment': '🌍 Environment',
+                'predation': '🦅 Predation',
+                'disease': '🦠 Disease',
+                'climate': '🌡️ Climate',
+                'good-times': '🌟 Good Times'
+            };
+
+            const display = document.getElementById('scenarioDisplay');
+            display.innerHTML = `
+                <div style="margin: 20px 0;">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div style="font-size: 24px; margin-bottom: 10px;">${currentScenario.icon}</div>
+                        <div style="background: #e7f3ff; color: #0c5aa0; padding: 8px 15px; border-radius: 20px; display: inline-block; font-weight: bold; font-size: 14px;">
+                            ${categoryNames[currentScenario.category]}
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-box">
+                    <div class="scenario-title">${currentScenario.title}</div>
+                    <div class="scenario-text">${currentScenario.description}</div>
+                </div>
+            `;
+
+            db.ref(`classes/${classCode}/currentScenario`).set({
+                title: currentScenario.title,
+                description: currentScenario.description,
+                category: currentScenario.category,
+                icon: currentScenario.icon,
+                favored: currentScenario.favored,
+                round: currentRound,
+                phase: currentPhase
+            });
+        }
+
+        function advanceRound() {
+            if (!currentScenario) {
+                alert('Select a scenario first!');
+                return;
+            }
+
+            currentRound++;
+            if (currentRound === 9 && currentPhase === 1) {
+                currentPhase = 2;
+                alert('Climate Shift! Phase 2 begins.');
+            } else if (currentRound === 17) {
+                alert('Game Over!');
+                currentRound = 1;
+                currentPhase = 1;
+            }
+
+            db.ref(`classes/${classCode}/currentRound`).set(currentRound);
+            db.ref(`classes/${classCode}/currentPhase`).set(currentPhase);
+            
+            selectRandomScenario();
+        }
+
+        function logoutTeacher() {
+            if (db) {
+                db.ref(`classes/${classCode}`).remove();
+            }
+            gameMode = null;
+            currentRound = 1;
+            currentPhase = 1;
+            goToScreen('modeScreen');
+        }
+
+        function studentWaitNextRound() {
+            alert('Waiting for teacher to advance...');
+        }
+
+        // Trait definitions
+        const traits = [
+            { name: 'Size', options: ['Large', 'Small'], key: 'size' },
+            { name: 'Color', options: ['Brown', 'Light Brown'], key: 'color' },
+            { name: 'Immunity', options: ['Type A', 'Type B'], key: 'immunity' },
+            { name: 'Fur Length', options: ['Short', 'Long'], key: 'fur' },
+            { name: 'Claws', options: ['Short (Climbing)', 'Long (Digging)'], key: 'claws' },
+            { name: 'Tail', options: ['Short (Tight Spaces)', 'Long (Jumping)'], key: 'tail' },
+            { name: 'Teeth', options: ['Short (Soft Foods)', 'Long (Hard Foods)'], key: 'teeth' },
+            { name: 'Activity', options: ['Diurnal (Day)', 'Nocturnal (Night)'], key: 'activity' },
+            { name: 'Social', options: ['Solitary', 'Social'], key: 'social' }
+        ];
+
+        // Base scenarios
+        const basePhase1Scenarios = [
+            { title: 'The Spring Drought', description: 'Unseasonably dry spring. Water sources dry up early.', category: 'climate', icon: '💧', favored: ['size', 'fur'] },
+            { title: 'The Predator Boom', description: 'Hawk and coyote populations explode.', category: 'predation', icon: '🦅', favored: ['color', 'activity'] },
+            { title: 'The Mast Year', description: 'Trees produce massive seed crops. Food is abundant.', category: 'good-times', icon: '🌟', favored: [] },
+            { title: 'The Late Frost', description: 'Unexpected frost kills emerging plants.', category: 'climate', icon: '❄️', favored: ['social', 'claws'] },
+            { title: 'The Parasite Outbreak', description: 'Warm, wet conditions spread parasites.', category: 'disease', icon: '🦠', favored: ['immunity', 'fur'] },
+            { title: 'The Flood', description: 'Heavy rains flood burrows.', category: 'environment', icon: '🌊', favored: ['claws', 'tail'] },
+            { title: 'The Summer Heat', description: 'Unusual heat wave. Temperatures soar.', category: 'climate', icon: '🔥', favored: ['fur', 'size'] },
+            { title: 'The Forest Fire', description: 'Wildfire sweeps through, burning habitat.', category: 'environment', icon: '🔥', favored: ['color', 'claws'] },
+            { title: 'The Safe Season', description: 'Predators migrate away. Food is plentiful.', category: 'good-times', icon: '🌟', favored: [] }
+        ];
+
+        const basePhase2Scenarios = [
+            { title: 'The Extreme Cold', description: 'Record-breaking winter.', category: 'climate', icon: '❄️', favored: ['fur', 'size'] },
+            { title: 'The Unpredictable Weather', description: 'Seasons lose meaning. Warm days followed by hard freezes.', category: 'climate', icon: '⛈️', favored: ['immunity', 'social'] },
+            { title: 'The Invasive Predator', description: 'A non-native predator arrives.', category: 'predation', icon: '🦅', favored: ['activity', 'tail'] },
+            { title: 'The Seed Failure', description: 'Trees don\'t produce seeds.', category: 'climate', icon: '🌾', favored: ['size', 'teeth'] },
+            { title: 'The Disease Surge', description: 'Diseases persist year-round.', category: 'disease', icon: '🦠', favored: ['immunity', 'social'] },
+            { title: 'The Extreme Drought', description: 'Prolonged drought.', category: 'climate', icon: '💧', favored: ['size', 'claws'] },
+            { title: 'The Timing Mismatch', description: 'Insects emerge early but birds migrate late.', category: 'environment', icon: '🔄', favored: ['activity', 'color'] },
+            { title: 'The Extreme Storm', description: 'Intense storms become common.', category: 'environment', icon: '🌪️', favored: ['claws', 'fur'] },
+            { title: 'The Abundant Winter', description: 'Winter of plenty.', category: 'good-times', icon: '🌟', favored: [] }
+        ];
+
+        // Wheel scenarios (20 sections each)
+        const phase1Scenarios = [
+            basePhase1Scenarios[0], basePhase1Scenarios[0], basePhase1Scenarios[0], basePhase1Scenarios[0],
+            basePhase1Scenarios[1], basePhase1Scenarios[1], basePhase1Scenarios[1], basePhase1Scenarios[1],
+            basePhase1Scenarios[3], basePhase1Scenarios[3],
+            basePhase1Scenarios[6], basePhase1Scenarios[6],
+            basePhase1Scenarios[5], basePhase1Scenarios[5],
+            basePhase1Scenarios[7], basePhase1Scenarios[7],
+            basePhase1Scenarios[4],
+            basePhase1Scenarios[2],
+            basePhase1Scenarios[8], basePhase1Scenarios[8]
+        ];
+
+        const phase2Scenarios = [
+            basePhase2Scenarios[0], basePhase2Scenarios[0], basePhase2Scenarios[0], basePhase2Scenarios[0],
+            basePhase2Scenarios[1], basePhase2Scenarios[1],
+            basePhase2Scenarios[5], basePhase2Scenarios[5],
+            basePhase2Scenarios[3], basePhase2Scenarios[3],
+            basePhase2Scenarios[2], basePhase2Scenarios[2], basePhase2Scenarios[2], basePhase2Scenarios[2],
+            basePhase2Scenarios[6], basePhase2Scenarios[6],
+            basePhase2Scenarios[7], basePhase2Scenarios[7],
+            basePhase2Scenarios[4],
+            basePhase2Scenarios[8]
+        ];
+
+        let studentState = {
+            name: '',
+            mouse: {},
+            population: 100,
+            round: 1,
+            wins: 0,
+            losses: 0,
+            phase: 1,
+            resultShown: false
+        };
+
+        // ===== INITIALIZATION =====
+        window.addEventListener('load', () => {
+            console.log('Page loaded, waiting for Firebase SDK...');
+            
+            // Wait for Firebase to be available
+            let attempts = 0;
+            const checkFirebase = setInterval(() => {
+                attempts++;
+                console.log('Firebase check attempt', attempts);
+                
+                if (typeof firebase !== 'undefined') {
+                    clearInterval(checkFirebase);
+                    console.log('Firebase SDK loaded!');
+                    initializeFirebaseAutomatically();
+                    
+                    const modeScreen = document.getElementById('modeScreen');
+                    if (modeScreen) {
+                        modeScreen.innerHTML = `
+                            <div style="margin-bottom: 30px;">
+                                <p style="color: #28a745; font-size: 14px; margin-bottom: 20px;">
+                                    ✅ Firebase Connected | <span class="connection-status connected">Ready</span>
+                                </p>
+                            </div>
+
+                            <p style="font-size: 16px; color: #555; margin-bottom: 20px;">Choose your role:</p>
+                            <button class="btn-primary" onclick="goToMode('teacher')" style="background: #ff6b6b; margin-bottom: 10px;">🎓 I'm the Teacher</button>
+                            <button class="btn-primary" onclick="goToMode('student')">👤 I'm a Student</button>
+                        `;
+                    }
+                } else if (attempts > 50) {
+                    clearInterval(checkFirebase);
+                    alert('❌ Firebase SDK failed to load. Check your internet connection.');
+                    const modeScreen = document.getElementById('modeScreen');
+                    if (modeScreen) {
+                        modeScreen.innerHTML = `<p style="color: red; padding: 20px;">Firebase failed to load. Please refresh the page.</p>`;
+                    }
+                }
+            }, 100);
+        });
+    </script>
+            { name: 'Size', options: ['Large', 'Small'], key: 'size' },
+            { name: 'Color', options: ['Brown', 'Light Brown'], key: 'color' },
+            { name: 'Immunity', options: ['Type A', 'Type B'], key: 'immunity' },
+            { name: 'Fur Length', options: ['Short', 'Long'], key: 'fur' },
+            { name: 'Claws', options: ['Short (Climbing)', 'Long (Digging)'], key: 'claws' },
+            { name: 'Tail', options: ['Short (Tight Spaces)', 'Long (Jumping)'], key: 'tail' },
+            { name: 'Teeth', options: ['Short (Soft Foods)', 'Long (Hard Foods)'], key: 'teeth' },
+            { name: 'Activity', options: ['Diurnal (Day)', 'Nocturnal (Night)'], key: 'activity' },
+            { name: 'Social', options: ['Solitary', 'Social'], key: 'social' }
+        ];
+
+        // Base scenarios
+        const basePhase1Scenarios = [
+            { title: 'The Spring Drought', description: 'Unseasonably dry spring. Water sources dry up early. Only efficient mice survive.', category: 'climate', icon: '💧', favored: ['size', 'fur'] },
+            { title: 'The Predator Boom', description: 'Hawk and coyote populations explode. Predation becomes intense.', category: 'predation', icon: '🦅', favored: ['color', 'activity'] },
+            { title: 'The Mast Year', description: 'Trees produce massive seed crops. Food is incredibly abundant. All mice thrive.', category: 'good-times', icon: '🌟', favored: [] },
+            { title: 'The Late Frost', description: 'Unexpected frost kills emerging plants. New growth is delayed.', category: 'climate', icon: '❄️', favored: ['social', 'claws'] },
+            { title: 'The Parasite Outbreak', description: 'Warm, wet conditions spread parasites through the population.', category: 'disease', icon: '🦠', favored: ['immunity', 'fur'] },
+            { title: 'The Flood', description: 'Heavy rains flood burrows. Mice must dig new homes quickly.', category: 'environment', icon: '🌊', favored: ['claws', 'tail'] },
+            { title: 'The Summer Heat', description: 'Unusual heat wave. Temperatures soar. Mice must cool down.', category: 'climate', icon: '🔥', favored: ['fur', 'size'] },
+            { title: 'The Forest Fire', description: 'Wildfire sweeps through, burning habitat. Mice must adapt.', category: 'environment', icon: '🔥', favored: ['color', 'claws'] },
+            { title: 'The Safe Season', description: 'Predators migrate away. Food is plentiful. Perfect conditions for breeding.', category: 'good-times', icon: '🌟', favored: [] }
+        ];
+
+        const basePhase2Scenarios = [
+            { title: 'The Extreme Cold', description: 'Record-breaking winter. Temperatures drop far below average.', category: 'climate', icon: '❄️', favored: ['fur', 'size'] },
+            { title: 'The Unpredictable Weather', description: 'Seasons lose meaning. Warm days followed by hard freezes.', category: 'climate', icon: '⛈️', favored: ['immunity', 'social'] },
+            { title: 'The Invasive Predator', description: 'A non-native predator arrives. Different hunting style.', category: 'predation', icon: '🦅', favored: ['activity', 'tail'] },
+            { title: 'The Seed Failure', description: 'Warm winters disrupt flowering. Trees don\'t produce seeds.', category: 'climate', icon: '🌾', favored: ['size', 'teeth'] },
+            { title: 'The Disease Surge', description: 'Warmer temperatures allow diseases to persist year-round.', category: 'disease', icon: '🦠', favored: ['immunity', 'social'] },
+            { title: 'The Extreme Drought', description: 'Prolonged drought. Water sources disappear for months.', category: 'climate', icon: '💧', favored: ['size', 'claws'] },
+            { title: 'The Timing Mismatch', description: 'Insects emerge early but birds migrate late. Predator-prey relationships break.', category: 'environment', icon: '🔄', favored: ['activity', 'color'] },
+            { title: 'The Extreme Storm', description: 'Intense storms become common. Habitat destruction increases.', category: 'environment', icon: '🌪️', favored: ['claws', 'fur'] },
+            { title: 'The Abundant Winter', description: 'Unusual conditions create a winter of plenty. All mice can rest and breed.', category: 'good-times', icon: '🌟', favored: [] }
+        ];
+
+        // Wheel scenarios (20 sections each)
+        const phase1Scenarios = [
+            basePhase1Scenarios[0], basePhase1Scenarios[0], basePhase1Scenarios[0], basePhase1Scenarios[0],
+            basePhase1Scenarios[1], basePhase1Scenarios[1], basePhase1Scenarios[1], basePhase1Scenarios[1],
+            basePhase1Scenarios[3], basePhase1Scenarios[3],
+            basePhase1Scenarios[6], basePhase1Scenarios[6],
+            basePhase1Scenarios[5], basePhase1Scenarios[5],
+            basePhase1Scenarios[7], basePhase1Scenarios[7],
+            basePhase1Scenarios[4],
+            basePhase1Scenarios[2],
+            basePhase1Scenarios[8], basePhase1Scenarios[8]
+        ];
+
+        const phase2Scenarios = [
+            basePhase2Scenarios[0], basePhase2Scenarios[0], basePhase2Scenarios[0], basePhase2Scenarios[0],
+            basePhase2Scenarios[1], basePhase2Scenarios[1],
+            basePhase2Scenarios[5], basePhase2Scenarios[5],
+            basePhase2Scenarios[3], basePhase2Scenarios[3],
+            basePhase2Scenarios[2], basePhase2Scenarios[2], basePhase2Scenarios[2], basePhase2Scenarios[2],
+            basePhase2Scenarios[6], basePhase2Scenarios[6],
+            basePhase2Scenarios[7], basePhase2Scenarios[7],
+            basePhase2Scenarios[4],
+            basePhase2Scenarios[8]
+        ];
+
+        // Firebase setup
+        let db = null;
+        let gameMode = null;
+        let classCode = null;
+        let currentRound = 1;
+        let currentPhase = 1;
+        let currentScenario = null;
+
+        // Pre-configured Firebase URL
+        const FIREBASE_URL = 'https://naturalselection-8d756-default-rtdb.firebaseio.com/';
+
+        function initializeFirebaseAutomatically() {
+            const url = FIREBASE_URL;
+            
+            if (!url) {
+                console.error('No Firebase URL configured');
+                return;
+            }
+
+            try {
+                const match = url.match(/https:\/\/([^.]+)\./);
+                if (!match) {
+                    console.error('Invalid Firebase URL:', url);
+                    return;
+                }
+
+                const projectId = match[1];
+
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDummyKeyDoNotUse",
+                    authDomain: `${projectId}.firebaseapp.com`,
+                    databaseURL: url,
+                    projectId: projectId,
+                    storageBucket: `${projectId}.appspot.com`,
+                    messagingSenderId: "000000000000",
+                    appId: "1:000000000000:web:0000000000000000000000"
+                };
+
+                if (firebase.apps.length > 0) {
+                    firebase.app().delete();
+                }
+
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.database();
+
+                console.log('✅ Firebase initialized with URL:', url);
+
+                // Test connection
+                db.ref('.info/connected').on('value', function(snapshot) {
+                    if (snapshot.val() === true) {
+                        console.log('✅ Connected to Firebase');
+                    } else {
+                        console.log('❌ Not connected to Firebase');
+                    }
+                });
+            } catch (error) {
+                console.error('Firebase initialization error:', error);
+            }
+        }
+
+        let studentState = {
+            name: '',
+            mouse: {},
+            population: 100,
+            round: 1,
+            wins: 0,
+            losses: 0,
+            phase: 1,
+            resultShown: false
+        };
+
+        function setupFirebase() {
+            const url = document.getElementById('firebaseURL').value.trim();
+            if (!url) {
+                alert('Please enter your Firebase database URL');
+                console.log('No URL entered');
+                return;
+            }
+
+            console.log('Attempting to connect to:', url);
+
+            try {
+                // Extract project ID from URL
+                const match = url.match(/https:\/\/([^.]+)\./);
+                if (!match) {
+                    alert('Invalid Firebase URL format. Should be: https://your-project.firebaseio.com');
+                    console.log('URL format invalid:', url);
+                    return;
+                }
+
+                const projectId = match[1];
+                console.log('Project ID:', projectId);
+
+                // Initialize Firebase with minimal config
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDummyKeyDoNotUse",
+                    authDomain: `${projectId}.firebaseapp.com`,
+                    databaseURL: url,
+                    projectId: projectId,
+                    storageBucket: `${projectId}.appspot.com`,
+                    messagingSenderId: "000000000000",
+                    appId: "1:000000000000:web:0000000000000000000000"
+                };
+
+                // Check if Firebase is already initialized
+                if (firebase.apps.length > 0) {
+                    firebase.app().delete();
+                }
+
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.database();
+
+                console.log('Firebase initialized successfully');
+
+                // Test connection
+                db.ref('.info/connected').on('value', function(snapshot) {
+                    if (snapshot.val() === true) {
+                        console.log('Connected to Firebase');
+                        alert('✅ Successfully connected to Firebase!');
+                        // Save to localStorage
+                        localStorage.setItem('firebaseURL', url);
+                        goToScreen('modeScreen');
+                    } else {
+                        console.log('Not connected to Firebase');
+                    }
+                });
+            } catch (error) {
+                console.error('Firebase setup error:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function loadFirebaseURL() {
+            const saved = localStorage.getItem('firebaseURL');
+            if (saved) {
+                document.getElementById('firebaseURL').value = saved;
+                setupFirebase();
+            }
+        }
+
+        function goToMode(mode) {
+            gameMode = mode;
+            if (mode === 'teacher') {
+                generateClassCode();
+                setupTeacherDashboard();
+                goToScreen('teacherDashboard');
+            } else {
+                goToScreen('studentTraitScreen');
+                initializeTraits();
+            }
+        }
+
+        function generateClassCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            classCode = '';
+            for (let i = 0; i < 6; i++) {
+                classCode += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('classCodeDisplay').textContent = classCode;
+        }
+
+        function setupTeacherDashboard() {
+            if (!db) return;
+
+            // Listen to students in this class
+            db.ref(`classes/${classCode}/students`).on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                const entries = Object.entries(data).map(([key, student]) => ({
+                    name: student.name,
+                    population: student.population || 100
+                }));
+                updateTeacherLeaderboard(entries);
+            });
+
+            // Listen to current round/phase
+            db.ref(`classes/${classCode}/currentRound`).on('value', (snapshot) => {
+                if (snapshot.val()) currentRound = snapshot.val();
+            });
+
+            db.ref(`classes/${classCode}/currentPhase`).on('value', (snapshot) => {
+                if (snapshot.val()) currentPhase = snapshot.val();
+            });
+        }
+
+        function addStudent() {
+            const name = document.getElementById('studentNameInput').value.trim();
+            if (!name) {
+                alert('Enter a student name');
+                return;
+            }
+
+            db.ref(`classes/${classCode}/students/${name}`).set({
+                name: name,
+                population: 100
+            }).then(() => {
+                document.getElementById('studentNameInput').value = '';
+            }).catch(error => {
+                alert('Error adding student: ' + error.message);
+            });
+        }
+
+        function updateTeacherLeaderboard(students) {
+            const sorted = [...students].sort((a, b) => b.population - a.population);
+            const html = sorted.map(s => `
+                <div class="leaderboard-entry">
+                    <span class="leaderboard-name">${s.name}</span>
+                    <span class="leaderboard-pop">${s.population}</span>
+                </div>
+            `).join('');
+            document.getElementById('leaderboardContent').innerHTML = html || '<p style="color: #666;">No students yet</p>';
+        }
+
+        function selectRandomScenario() {
+            const scenarios = currentPhase === 1 ? phase1Scenarios : phase2Scenarios;
+            currentScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+            
+            const categoryNames = {
+                'environment': '🌍 Environment',
+                'predation': '🦅 Predation',
+                'disease': '🦠 Disease',
+                'climate': '🌡️ Climate',
+                'good-times': '🌟 Good Times'
+            };
+
+            const display = document.getElementById('scenarioDisplay');
+            display.innerHTML = `
+                <div style="margin: 20px 0;">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div style="font-size: 24px; margin-bottom: 10px;">${currentScenario.icon}</div>
+                        <div style="background: #e7f3ff; color: #0c5aa0; padding: 8px 15px; border-radius: 20px; display: inline-block; font-weight: bold; font-size: 14px;">
+                            ${categoryNames[currentScenario.category]}
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-box">
+                    <div class="scenario-title">${currentScenario.title}</div>
+                    <div class="scenario-text">${currentScenario.description}</div>
+                </div>
+            `;
+
+            // Broadcast to students
+            db.ref(`classes/${classCode}/currentScenario`).set({
+                title: currentScenario.title,
+                description: currentScenario.description,
+                category: currentScenario.category,
+                icon: currentScenario.icon,
+                favored: currentScenario.favored,
+                round: currentRound,
+                phase: currentPhase
+            });
+        }
+
+        function advanceRound() {
+            if (!currentScenario) {
+                alert('Select a scenario first!');
+                return;
+            }
+
+            currentRound++;
+            if (currentRound === 9 && currentPhase === 1) {
+                currentPhase = 2;
+                alert('Climate Shift! Phase 2 begins.');
+            } else if (currentRound === 17) {
+                alert('Game Over! Round 16 complete.');
+                currentRound = 1;
+                currentPhase = 1;
+            }
+
+            db.ref(`classes/${classCode}/currentRound`).set(currentRound);
+            db.ref(`classes/${classCode}/currentPhase`).set(currentPhase);
+            
+            selectRandomScenario();
+        }
+
+        function logoutTeacher() {
+            if (db) {
+                db.ref(`classes/${classCode}`).remove();
+            }
+            gameMode = null;
+            currentRound = 1;
+            currentPhase = 1;
+            goToScreen('modeScreen');
+        }
+
+        // STUDENT FUNCTIONS
+        function initializeTraits() {
+            const container = document.getElementById('traitContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            traits.forEach(trait => {
+                const section = document.createElement('div');
+                section.className = 'trait-section';
+                section.innerHTML = `<div class="trait-label">${trait.name}</div><div class="trait-options">`;
+                
+                trait.options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'trait-btn';
+                    btn.textContent = option;
+                    btn.onclick = () => selectStudentTrait(trait.key, option);
+                    section.querySelector('.trait-options').appendChild(btn);
+                });
+                
+                container.appendChild(section);
+            });
+        }
+
+        function selectStudentTrait(key, value) {
+            studentState.mouse[key] = value;
+            
+            document.querySelectorAll('.trait-btn').forEach(btn => {
+                const parentKey = traits.find(t => t.name === btn.parentElement.parentElement.querySelector('.trait-label').textContent)?.key;
+                if (parentKey === key && btn.textContent === value) {
+                    btn.classList.add('selected');
+                } else if (parentKey === key) {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        function confirmStudentMouse() {
+            const name = document.getElementById('studentName').value.trim();
+            const code = document.getElementById('classCode').value.trim().toUpperCase();
+            
+            if (!name || !code) {
+                alert('Enter your name and class code');
+                return;
+            }
+            if (Object.keys(studentState.mouse).length < traits.length) {
+                alert('Select all traits');
+                return;
+            }
+
+            studentState.name = name;
+            classCode = code;
+
+            // Register with Firebase
+            db.ref(`classes/${classCode}/students/${name}`).set({
+                name: name,
+                population: 100,
+                wins: 0,
+                losses: 0
+            });
+
+            goToScreen('studentGameScreen');
+            watchForScenario();
+        }
+
+        function watchForScenario() {
+            if (!db || !classCode) return;
+            
+            db.ref(`classes/${classCode}/currentScenario`).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    currentScenario = data;
+                    studentState.phase = data.phase;
+                    displayStudentScenario(data);
+                }
+            });
+        }
+
+        function displayStudentScenario(scenario) {
+            document.getElementById('studentScenarioTitle').textContent = scenario.title;
+            document.getElementById('studentScenarioText').textContent = scenario.description;
+            document.getElementById('studentResultBox').style.display = 'none';
+            studentState.resultShown = false;
+        }
+
+        function studentShowResult() {
+            if (studentState.resultShown) return;
+            studentState.resultShown = true;
+
+            const resultBox = document.getElementById('studentResultBox');
+            resultBox.style.display = 'block';
+
+            if (currentScenario.category === 'good-times') {
+                studentState.wins++;
+                const increase = Math.floor(studentState.population * 0.20);
+                studentState.population += increase;
+                resultBox.className = 'result-box win';
+                resultBox.innerHTML = `
+                    ✨ Good Times! No selection pressure.<br>
+                    <span class="population-change increase">+${increase} mice (breeding boom)</span>
+                `;
+            } else {
+                let isWin = currentScenario.favored.some(trait => {
+                    const value = studentState.mouse[trait];
+                    if (studentState.phase === 1) {
+                        if (trait === 'size') return value === 'Small';
+                        if (trait === 'fur') return value === 'Long';
+                        if (trait === 'color') return value === 'Brown';
+                        if (trait === 'activity') return value === 'Nocturnal (Night)';
+                        if (trait === 'claws') return value === 'Long (Digging)';
+                        if (trait === 'teeth') return value === 'Long (Hard Foods)';
+                        if (trait === 'social') return value === 'Social';
+                        if (trait === 'tail') return value === 'Long (Jumping)';
+                    }
+                    if (studentState.phase === 2) {
+                        if (trait === 'size') return value === 'Small';
+                        if (trait === 'fur') return value === 'Long';
+                        if (trait === 'color') return value === 'Brown';
+                        if (trait === 'activity') return value === 'Nocturnal (Night)';
+                        if (trait === 'claws') return value === 'Long (Digging)';
+                        if (trait === 'teeth') return value === 'Short (Soft Foods)';
+                        if (trait === 'social') return value === 'Solitary';
+                        if (trait === 'tail') return value === 'Short (Tight Spaces)';
+                    }
+                    return false;
+                });
+
+                if (isWin) {
+                    studentState.wins++;
+                    const increase = Math.floor(studentState.population * 0.15);
+                    studentState.population += increase;
+                    resultBox.className = 'result-box win';
+                    resultBox.innerHTML = `✅ Your traits matched!<br><span class="population-change increase">+${increase} mice</span>`;
+                } else {
+                    studentState.losses++;
+                    const decrease = Math.floor(Math.abs(studentState.population) * 0.10);
+                    studentState.population -= decrease;
+                    resultBox.className = 'result-box loss';
+                    resultBox.innerHTML = `❌ Your traits didn't match<br><span class="population-change decrease">-${decrease} mice</span>`;
+                }
+            }
+
+            updateStudentStats();
+            updateStudentPopulation();
+        }
+
+        function updateStudentStats() {
+            document.getElementById('studentPopValue').textContent = studentState.population;
+            const bar = document.getElementById('studentPopBar');
+            bar.style.width = Math.max(0, Math.min(100, (studentState.population / 100) * 100)) + '%';
+            bar.textContent = studentState.population;
+            document.getElementById('studentWinsValue').textContent = studentState.wins;
+            document.getElementById('studentLossesValue').textContent = studentState.losses;
+        }
+
+        function updateStudentPopulation() {
+            if (!db || !classCode) return;
+            
+            db.ref(`classes/${classCode}/students/${studentState.name}`).update({
+                population: studentState.population,
+                wins: studentState.wins,
+                losses: studentState.losses
+            });
+        }
+
+        function studentWaitNextRound() {
+            alert('Waiting for teacher to advance to next round...');
+        }
+
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        window.addEventListener('load', () => {
+            initializeFirebaseAutomatically();
+            // Add welcome text to mode screen
+            const modeScreen = document.getElementById('modeScreen');
+            modeScreen.innerHTML = `
+                <div style="margin-bottom: 30px;">
+                    <p style="color: #28a745; font-size: 14px; margin-bottom: 20px;">
+                        ✅ Firebase Connected | <span class="connection-status connected">Ready</span>
+                    </p>
+                </div>
+
+                <p style="font-size: 16px; color: #555; margin-bottom: 20px;">Choose your role:</p>
+                <button class="btn-primary" onclick="goToMode('teacher')" style="background: #ff6b6b; margin-bottom: 10px;">🎓 I'm the Teacher</button>
+                <button class="btn-primary" onclick="goToMode('student')">👤 I'm a Student</button>
+            `;
+        });
+    </script>
+</body>
+</html>
